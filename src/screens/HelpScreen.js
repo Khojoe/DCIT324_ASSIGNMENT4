@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView, SafeAreaView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../context/ThemeContext';
 
 export default function HelpScreen() {
+  const { colors } = useTheme();
   const [activeFaq, setActiveFaq] = useState(null);
 
   const faqs = [
@@ -29,50 +31,51 @@ export default function HelpScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <Text style={styles.header}>Frequently Asked Questions</Text>
+        <Text style={[styles.header, { color: colors.text }]}>Frequently Asked Questions</Text>
         
         {faqs.map((faq, idx) => {
           const isOpen = activeFaq === idx;
           return (
-            <View key={idx} style={styles.faqCard}>
+            <View key={idx} style={[styles.faqCard, { backgroundColor: colors.card }]}>
               <TouchableOpacity 
                 style={styles.faqHeader} 
                 onPress={() => toggleFaq(idx)}
                 activeOpacity={0.7}
               >
-                <Text style={styles.questionText}>{faq.q}</Text>
+                <Text style={[styles.questionText, { color: colors.text }]}>{faq.q}</Text>
                 <Ionicons 
                   name={isOpen ? "chevron-up" : "chevron-down"} 
                   size={18} 
-                  color="#8A8A8F" 
+                  color={colors.subtext} 
                 />
               </TouchableOpacity>
               
               {isOpen && (
-                <View style={styles.faqBody}>
-                  <Text style={styles.answerText}>{faq.a}</Text>
+                <View style={[styles.faqBody, { borderTopColor: colors.background }]}>
+                  <Text style={[styles.answerText, { color: colors.text, opacity: 0.8 }]}>{faq.a}</Text>
                 </View>
               )}
             </View>
           );
         })}
 
-        <Text style={styles.contactHeader}>Still Need Help?</Text>
-        <View style={styles.contactCard}>
-          <Ionicons name="mail-outline" size={24} color="#E3350D" />
+        <Text style={[styles.contactHeader, { color: colors.text }]}>Still Need Help?</Text>
+        
+        <View style={[styles.contactCard, { backgroundColor: colors.card }]}>
+          <Ionicons name="mail-outline" size={24} color={colors.primary} />
           <View style={styles.contactInfo}>
-            <Text style={styles.contactTitle}>Email Support</Text>
-            <Text style={styles.contactSub}>support@pokedexapp.local</Text>
+            <Text style={[styles.contactTitle, { color: colors.text }]}>Email Support</Text>
+            <Text style={[styles.contactSub, { color: colors.subtext }]}>support@pokedexapp.local</Text>
           </View>
         </View>
 
-        <View style={styles.contactCard}>
-          <Ionicons name="chatbubbles-outline" size={24} color="#E3350D" />
+        <View style={[styles.contactCard, { backgroundColor: colors.card }]}>
+          <Ionicons name="chatbubbles-outline" size={24} color={colors.primary} />
           <View style={styles.contactInfo}>
-            <Text style={styles.contactTitle}>Community Forums</Text>
-            <Text style={styles.contactSub}>discord.gg/pokemondevs</Text>
+            <Text style={[styles.contactTitle, { color: colors.text }]}>Community Forums</Text>
+            <Text style={[styles.contactSub, { color: colors.subtext }]}>discord.gg/pokemondevs</Text>
           </View>
         </View>
       </ScrollView>
@@ -83,7 +86,6 @@ export default function HelpScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F6F8',
   },
   scrollContent: {
     padding: 20,
@@ -92,12 +94,10 @@ const styles = StyleSheet.create({
   header: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#3A3A3C',
     marginBottom: 16,
     marginTop: 8,
   },
   faqCard: {
-    backgroundColor: '#ffffff',
     borderRadius: 12,
     marginBottom: 12,
     overflow: 'hidden',
@@ -116,7 +116,6 @@ const styles = StyleSheet.create({
   questionText: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#3A3A3C',
     flex: 1,
     marginRight: 12,
   },
@@ -124,25 +123,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 16,
     borderTopWidth: 1,
-    borderTopColor: '#F5F6F8',
   },
   answerText: {
     fontSize: 14,
-    color: '#5C5C5E',
     lineHeight: 20,
     paddingTop: 8,
   },
   contactHeader: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#3A3A3C',
     marginTop: 28,
     marginBottom: 16,
   },
   contactCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ffffff',
     padding: 16,
     borderRadius: 12,
     marginBottom: 12,
@@ -158,11 +153,9 @@ const styles = StyleSheet.create({
   contactTitle: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#3A3A3C',
   },
   contactSub: {
     fontSize: 13,
-    color: '#8A8A8F',
     marginTop: 2,
   },
 });
