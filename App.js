@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View, Text, Image, Alert } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { 
@@ -10,6 +10,9 @@ import {
   DrawerItem 
 } from '@react-navigation/drawer';
 import { Ionicons } from '@expo/vector-icons';
+
+// Import Theme Context
+import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 
 // Import Screens
 import HomeScreen from './src/screens/HomeScreen';
@@ -35,6 +38,8 @@ function HomeStackNavigator() {
 
 // 2. Bottom Tab Navigator containing Home and About tabs
 function BottomTabNavigator() {
+  const { colors } = useTheme();
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -49,12 +54,12 @@ function BottomTabNavigator() {
 
           return <Ionicons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: '#E3350D',
-        tabBarInactiveTintColor: '#8A8A8F',
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.subtext,
         tabBarStyle: {
           borderTopWidth: 1,
-          borderTopColor: '#E5E5EA',
-          backgroundColor: '#ffffff',
+          borderTopColor: colors.border,
+          backgroundColor: colors.card,
           paddingBottom: 4,
           height: 60,
         },
@@ -81,16 +86,21 @@ function BottomTabNavigator() {
 
 // Custom Drawer Content to render header banner and Logout option
 function CustomDrawerContent(props) {
+  const { colors } = useTheme();
+
   return (
-    <DrawerContentScrollView {...props} contentContainerStyle={styles.drawerContainer}>
+    <DrawerContentScrollView 
+      {...props} 
+      contentContainerStyle={[styles.drawerContainer, { backgroundColor: colors.card }]}
+    >
       {/* Brand Header */}
-      <View style={styles.drawerHeader}>
+      <View style={[styles.drawerHeader, { backgroundColor: colors.drawerHeaderBg, borderBottomColor: colors.border }]}>
         <Image 
           source={{ uri: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png' }}
           style={styles.drawerLogo}
         />
-        <Text style={styles.drawerTitle}>Pokédex App</Text>
-        <Text style={styles.drawerSubtitle}>Gen-1 Edition</Text>
+        <Text style={[styles.drawerTitle, { color: colors.text }]}>Pokédex App</Text>
+        <Text style={[styles.drawerSubtitle, { color: colors.subtext }]}>Gen-1 Edition</Text>
       </View>
       
       {/* Default navigation list */}
@@ -99,7 +109,7 @@ function CustomDrawerContent(props) {
       </View>
 
       {/* Logout Action */}
-      <View style={styles.drawerFooter}>
+      <View style={[styles.drawerFooter, { borderTopColor: colors.border }]}>
         <DrawerItem
           label="Logout"
           labelStyle={styles.logoutLabel}
@@ -128,26 +138,46 @@ function CustomDrawerContent(props) {
   );
 }
 
-// 3. Root Drawer Navigator wrapping bottom tabs and secondary settings screens
-export default function App() {
+// Navigation wrapping container that listens to current theme state
+function MainApp() {
+  const { colors, isDark } = useTheme();
+
+  // Custom theme mapping for React Navigation
+  const baseTheme = isDark ? DarkTheme : DefaultTheme;
+  const navTheme = {
+    ...baseTheme,
+    colors: {
+      ...baseTheme.colors,
+      primary: colors.primary,
+      background: colors.background,
+      card: colors.card,
+      text: colors.text,
+      border: colors.border,
+      notification: colors.primary,
+    },
+  };
+
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={navTheme}>
       <Drawer.Navigator
         drawerContent={(props) => <CustomDrawerContent {...props} />}
         screenOptions={{
-          drawerActiveTintColor: '#E3350D',
-          drawerInactiveTintColor: '#3A3A3C',
+          drawerActiveTintColor: colors.primary,
+          drawerInactiveTintColor: colors.text,
+          drawerStyle: {
+            backgroundColor: colors.card,
+          },
           drawerLabelStyle: {
             fontWeight: '600',
             fontSize: 15,
           },
-          headerTintColor: '#3A3A3C',
+          headerTintColor: colors.text,
           headerTitleStyle: {
             fontWeight: 'bold',
             fontSize: 18,
           },
           headerStyle: {
-            backgroundColor: '#F5F6F8',
+            backgroundColor: colors.background,
             elevation: 0,
             shadowOpacity: 0,
             borderBottomWidth: 0,
@@ -189,6 +219,15 @@ export default function App() {
   );
 }
 
+// Root entry point wrapping theme context
+export default function App() {
+  return (
+    <ThemeProvider>
+      <MainApp />
+    </ThemeProvider>
+  );
+}
+
 const styles = StyleSheet.create({
   drawerContainer: {
     flex: 1,
@@ -196,10 +235,8 @@ const styles = StyleSheet.create({
   drawerHeader: {
     paddingVertical: 32,
     paddingHorizontal: 20,
-    backgroundColor: '#F5F6F8',
     alignItems: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E5EA',
     marginBottom: 8,
   },
   drawerLogo: {
@@ -210,11 +247,9 @@ const styles = StyleSheet.create({
   drawerTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#3A3A3C',
   },
   drawerSubtitle: {
     fontSize: 12,
-    color: '#8A8A8F',
     marginTop: 2,
   },
   drawerItemsContainer: {
@@ -222,7 +257,6 @@ const styles = StyleSheet.create({
   },
   drawerFooter: {
     borderTopWidth: 1,
-    borderTopColor: '#E5E5EA',
     paddingVertical: 8,
   },
   logoutLabel: {
