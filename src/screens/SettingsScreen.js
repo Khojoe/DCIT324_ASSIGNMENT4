@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View, Switch, TouchableOpacity, ScrollView, SafeAreaView, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../context/ThemeContext';
 
 export default function SettingsScreen() {
-  const [darkMode, setDarkMode] = useState(false);
+  const { colors, isDark, toggleTheme } = useTheme();
   const [hapticFeedback, setHapticFeedback] = useState(true);
   const [soundEffects, setSoundEffects] = useState(false);
 
@@ -19,71 +20,71 @@ export default function SettingsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.sectionHeader}>Preferences</Text>
+        <Text style={[styles.sectionHeader, { color: colors.subtext }]}>Preferences</Text>
         
         {/* Dark Mode Switch */}
-        <View style={styles.settingRow}>
+        <View style={[styles.settingRow, { backgroundColor: colors.card }]}>
           <View style={styles.settingLabelContainer}>
-            <Ionicons name="moon-outline" size={22} color="#3A3A3C" style={styles.settingIcon} />
-            <Text style={styles.settingLabel}>Dark Theme</Text>
+            <Ionicons name="moon-outline" size={22} color={colors.text} style={styles.settingIcon} />
+            <Text style={[styles.settingLabel, { color: colors.text }]}>Dark Theme</Text>
           </View>
           <Switch 
-            value={darkMode} 
-            onValueChange={setDarkMode}
-            trackColor={{ false: "#D1D1D6", true: "#FB6C6C" }}
+            value={isDark} 
+            onValueChange={toggleTheme}
+            trackColor={{ false: "#D1D1D6", true: colors.primary }}
             thumbColor="#ffffff"
           />
         </View>
 
         {/* Haptics Switch */}
-        <View style={styles.settingRow}>
+        <View style={[styles.settingRow, { backgroundColor: colors.card }]}>
           <View style={styles.settingLabelContainer}>
-            <Ionicons name="finger-print-outline" size={22} color="#3A3A3C" style={styles.settingIcon} />
-            <Text style={styles.settingLabel}>Haptic Feedback</Text>
+            <Ionicons name="finger-print-outline" size={22} color={colors.text} style={styles.settingIcon} />
+            <Text style={[styles.settingLabel, { color: colors.text }]}>Haptic Feedback</Text>
           </View>
           <Switch 
             value={hapticFeedback} 
             onValueChange={setHapticFeedback}
-            trackColor={{ false: "#D1D1D6", true: "#FB6C6C" }}
+            trackColor={{ false: "#D1D1D6", true: colors.primary }}
             thumbColor="#ffffff"
           />
         </View>
 
         {/* Sound Effects Switch */}
-        <View style={styles.settingRow}>
+        <View style={[styles.settingRow, { backgroundColor: colors.card }]}>
           <View style={styles.settingLabelContainer}>
-            <Ionicons name="volume-medium-outline" size={22} color="#3A3A3C" style={styles.settingIcon} />
-            <Text style={styles.settingLabel}>Sound Effects</Text>
+            <Ionicons name="volume-medium-outline" size={22} color={colors.text} style={styles.settingIcon} />
+            <Text style={[styles.settingLabel, { color: colors.text }]}>Sound Effects</Text>
           </View>
           <Switch 
             value={soundEffects} 
             onValueChange={setSoundEffects}
-            trackColor={{ false: "#D1D1D6", true: "#FB6C6C" }}
+            trackColor={{ false: "#D1D1D6", true: colors.primary }}
             thumbColor="#ffffff"
           />
         </View>
 
-        <Text style={styles.sectionHeader}>Data Management</Text>
+        <Text style={[styles.sectionHeader, { color: colors.subtext }]}>Data Management</Text>
 
         {/* Clear Cache Button */}
-        <TouchableOpacity style={styles.actionButton} onPress={clearCache}>
+        <TouchableOpacity style={[styles.actionButton, { backgroundColor: colors.card }]} onPress={clearCache}>
           <View style={styles.settingLabelContainer}>
-            <Ionicons name="trash-outline" size={22} color="#E3350D" style={styles.settingIcon} />
-            <Text style={[styles.settingLabel, { color: '#E3350D' }]}>Clear Cache</Text>
+            <Ionicons name="trash-outline" size={22} color={colors.primary} style={styles.settingIcon} />
+            <Text style={[styles.settingLabel, { color: colors.primary }]}>Clear Cache</Text>
           </View>
-          <Ionicons name="chevron-forward" size={16} color="#8A8A8F" />
+          <Ionicons name="chevron-forward" size={16} color={colors.subtext} />
         </TouchableOpacity>
 
-        <Text style={styles.sectionHeader}>About</Text>
-        <View style={styles.aboutRow}>
-          <Text style={styles.aboutText}>App Version</Text>
-          <Text style={styles.aboutVal}>1.0.0</Text>
+        <Text style={[styles.sectionHeader, { color: colors.subtext }]}>About</Text>
+        <View style={[styles.aboutRow, { borderBottomColor: colors.border }]}>
+          <Text style={[styles.aboutText, { color: colors.text }]}>App Version</Text>
+          <Text style={[styles.aboutVal, { color: colors.subtext }]}>1.0.0</Text>
         </View>
-        <View style={styles.aboutRow}>
-          <Text style={styles.aboutText}>Powered by</Text>
-          <Text style={styles.aboutVal}>React Native & Expo</Text>
+        <View style={[styles.aboutRow, { borderBottomColor: colors.border }]}>
+          <Text style={[styles.aboutText, { color: colors.text }]}>Powered by</Text>
+          <Text style={[styles.aboutVal, { color: colors.subtext }]}>React Native & Expo</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -93,7 +94,6 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F6F8',
   },
   scrollContent: {
     padding: 20,
@@ -101,7 +101,6 @@ const styles = StyleSheet.create({
   sectionHeader: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#8A8A8F',
     textTransform: 'uppercase',
     marginTop: 24,
     marginBottom: 8,
@@ -110,8 +109,6 @@ const styles = StyleSheet.create({
   settingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'between',
-    backgroundColor: '#ffffff',
     paddingVertical: 14,
     paddingHorizontal: 16,
     borderRadius: 12,
@@ -135,13 +132,11 @@ const styles = StyleSheet.create({
   settingLabel: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#3A3A3C',
   },
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#ffffff',
     paddingVertical: 14,
     paddingHorizontal: 16,
     borderRadius: 12,
@@ -158,14 +153,11 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E5EA',
   },
   aboutText: {
     fontSize: 15,
-    color: '#5C5C5E',
   },
   aboutVal: {
     fontSize: 15,
-    color: '#8A8A8F',
   },
 });
