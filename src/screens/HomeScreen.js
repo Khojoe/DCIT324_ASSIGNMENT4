@@ -11,9 +11,11 @@ import {
   StatusBar
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../context/ThemeContext';
 import PokemonCard from '../components/PokemonCard';
 
 export default function HomeScreen({ navigation }) {
+  const { colors, isDark } = useTheme();
   const [pokemonList, setPokemonList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -84,9 +86,9 @@ export default function HomeScreen({ navigation }) {
   // Render loading state
   if (loading) {
     return (
-      <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#E3350D" />
-        <Text style={styles.loadingText}>Loading Pokédex...</Text>
+      <View style={[styles.centerContainer, { backgroundColor: colors.background }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={[styles.loadingText, { color: colors.subtext }]}>Loading Pokédex...</Text>
       </View>
     );
   }
@@ -94,11 +96,11 @@ export default function HomeScreen({ navigation }) {
   // Render error/failed request state
   if (error) {
     return (
-      <View style={styles.centerContainer}>
-        <Ionicons name="wifi-outline" size={60} color="#E3350D" />
-        <Text style={styles.errorText}>Unable to load Pokédex data.</Text>
-        <Text style={styles.errorSubtext}>Please check your internet connection.</Text>
-        <TouchableOpacity style={styles.retryButton} onPress={fetchPokemon}>
+      <View style={[styles.centerContainer, { backgroundColor: colors.background }]}>
+        <Ionicons name="wifi-outline" size={60} color={colors.primary} />
+        <Text style={[styles.errorText, { color: colors.text }]}>Unable to load Pokédex data.</Text>
+        <Text style={[styles.errorSubtext, { color: colors.subtext }]}>Please check your internet connection.</Text>
+        <TouchableOpacity style={[styles.retryButton, { backgroundColor: colors.primary }]} onPress={fetchPokemon}>
           <Text style={styles.retryText}>Retry</Text>
         </TouchableOpacity>
       </View>
@@ -106,31 +108,31 @@ export default function HomeScreen({ navigation }) {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F5F6F8" />
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={colors.background} />
       
       {/* Title Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Pokédex</Text>
-        <Text style={styles.headerSubtitle}>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>Pokédex</Text>
+        <Text style={[styles.headerSubtitle, { color: colors.subtext }]}>
           Search for Pokémon by name or National Pokédex number.
         </Text>
       </View>
 
       {/* Search Bar Section */}
-      <View style={styles.searchContainer}>
-        <Ionicons name="search" size={20} color="#A0A0A0" style={styles.searchIcon} />
+      <View style={[styles.searchContainer, { backgroundColor: colors.inputBg }]}>
+        <Ionicons name="search" size={20} color={colors.subtext} style={styles.searchIcon} />
         <TextInput
-          style={styles.searchInput}
+          style={[styles.searchInput, { color: colors.text }]}
           placeholder="What Pokémon are you looking for?"
           value={searchQuery}
           onChangeText={setSearchQuery}
-          placeholderTextColor="#A0A0A0"
+          placeholderTextColor={colors.subtext}
           clearButtonMode="while-editing"
         />
         {searchQuery.length > 0 && (
           <TouchableOpacity onPress={() => setSearchQuery('')} style={styles.clearButton}>
-            <Ionicons name="close-circle" size={18} color="#A0A0A0" />
+            <Ionicons name="close-circle" size={18} color={colors.subtext} />
           </TouchableOpacity>
         )}
       </View>
@@ -138,8 +140,8 @@ export default function HomeScreen({ navigation }) {
       {/* Grid List Section */}
       {filteredList.length === 0 ? (
         <View style={styles.noResultsContainer}>
-          <Ionicons name="search-outline" size={48} color="#D1D1D6" />
-          <Text style={styles.noResultsText}>No Pokémon found matching "{searchQuery}"</Text>
+          <Ionicons name="search-outline" size={48} color={colors.border} />
+          <Text style={[styles.noResultsText, { color: colors.subtext }]}>No Pokémon found matching "{searchQuery}"</Text>
         </View>
       ) : (
         <FlatList
@@ -167,40 +169,33 @@ export default function HomeScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F6F8',
   },
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F5F6F8',
     padding: 20,
   },
   loadingText: {
     marginTop: 12,
     fontSize: 16,
-    color: '#8A8A8F',
     fontWeight: '500',
   },
   errorText: {
     marginTop: 16,
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#3A3A3C',
   },
   errorSubtext: {
     marginTop: 6,
     fontSize: 14,
-    color: '#8A8A8F',
     textAlign: 'center',
     marginBottom: 20,
   },
   retryButton: {
-    backgroundColor: '#E3350D',
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 8,
-    shadowColor: '#E3350D',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 4,
@@ -219,18 +214,15 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#3A3A3C',
   },
   headerSubtitle: {
     fontSize: 14,
-    color: '#8A8A8F',
     marginTop: 6,
     lineHeight: 18,
   },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EBEBF0',
     borderRadius: 12,
     marginHorizontal: 20,
     marginVertical: 12,
@@ -243,7 +235,6 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     height: '100%',
-    color: '#3A3A3C',
     fontSize: 15,
   },
   clearButton: {
@@ -259,7 +250,6 @@ const styles = StyleSheet.create({
   noResultsText: {
     marginTop: 12,
     fontSize: 15,
-    color: '#8A8A8F',
     textAlign: 'center',
     lineHeight: 20,
   },
