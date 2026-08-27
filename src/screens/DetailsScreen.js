@@ -12,12 +12,14 @@ import {
   Dimensions
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../context/ThemeContext';
 import { getTypeColor } from '../utils/typeColors';
 import TypeBadge from '../components/TypeBadge';
 
 const { width } = Dimensions.get('window');
 
 export default function DetailsScreen({ route, navigation }) {
+  const { colors } = useTheme();
   const { pokemonId, pokemonName } = route.params;
   const [details, setDetails] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -56,20 +58,20 @@ export default function DetailsScreen({ route, navigation }) {
 
   if (loading) {
     return (
-      <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#E3350D" />
-        <Text style={styles.loadingText}>Fetching database entries for {capitalize(pokemonName)}...</Text>
+      <View style={[styles.centerContainer, { backgroundColor: colors.background }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={[styles.loadingText, { color: colors.subtext }]}>Fetching database entries for {capitalize(pokemonName)}...</Text>
       </View>
     );
   }
 
   if (error || !details) {
     return (
-      <View style={styles.centerContainer}>
-        <Ionicons name="alert-circle-outline" size={60} color="#E3350D" />
-        <Text style={styles.errorText}>Oops! Failed to retrieve details.</Text>
-        <Text style={styles.errorSubtext}>Something went wrong while retrieving data from the Pokédex.</Text>
-        <TouchableOpacity style={styles.retryButton} onPress={fetchDetails}>
+      <View style={[styles.centerContainer, { backgroundColor: colors.background }]}>
+        <Ionicons name="alert-circle-outline" size={60} color={colors.primary} />
+        <Text style={[styles.errorText, { color: colors.text }]}>Oops! Failed to retrieve details.</Text>
+        <Text style={[styles.errorSubtext, { color: colors.subtext }]}>Something went wrong while retrieving data from the Pokédex.</Text>
+        <TouchableOpacity style={[styles.retryButton, { backgroundColor: colors.primary }]} onPress={fetchDetails}>
           <Text style={styles.retryText}>Retry</Text>
         </TouchableOpacity>
       </View>
@@ -135,36 +137,36 @@ export default function DetailsScreen({ route, navigation }) {
 
       {/* Bottom Sheet containing details */}
       <ScrollView 
-        style={styles.detailsSheet} 
+        style={[styles.detailsSheet, { backgroundColor: colors.card }]} 
         contentContainerStyle={styles.sheetContent}
         showsVerticalScrollIndicator={false}
       >
         {/* Vital Info Row */}
-        <View style={styles.vitalsRow}>
+        <View style={[styles.vitalsRow, { backgroundColor: colors.background }]}>
           <View style={styles.vitalItem}>
             <View style={styles.vitalHeader}>
-              <Ionicons name="resize-outline" size={20} color="#8A8A8F" style={styles.vitalIcon} />
-              <Text style={styles.vitalVal}>{heightMeters} m</Text>
+              <Ionicons name="resize-outline" size={20} color={colors.subtext} style={styles.vitalIcon} />
+              <Text style={[styles.vitalVal, { color: colors.text }]}>{heightMeters} m</Text>
             </View>
-            <Text style={styles.vitalLabel}>Height ({feet}' {inches}")</Text>
+            <Text style={[styles.vitalLabel, { color: colors.subtext }]}>Height ({feet}' {inches}")</Text>
           </View>
           
-          <View style={styles.vitalDivider} />
+          <View style={[styles.vitalDivider, { backgroundColor: colors.border }]} />
 
           <View style={styles.vitalItem}>
             <View style={styles.vitalHeader}>
-              <Ionicons name="scale-outline" size={20} color="#8A8A8F" style={styles.vitalIcon} />
-              <Text style={styles.vitalVal}>{weightKg} kg</Text>
+              <Ionicons name="scale-outline" size={20} color={colors.subtext} style={styles.vitalIcon} />
+              <Text style={[styles.vitalVal, { color: colors.text }]}>{weightKg} kg</Text>
             </View>
-            <Text style={styles.vitalLabel}>Weight ({weightLbs} lbs)</Text>
+            <Text style={[styles.vitalLabel, { color: colors.subtext }]}>Weight ({weightLbs} lbs)</Text>
           </View>
         </View>
 
         {/* Stats Title */}
-        <Text style={styles.sectionTitle}>Base Stats</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Base Stats</Text>
 
         {/* Stats List */}
-        <View style={styles.statsSection}>
+        <View style={[styles.statsSection, { backgroundColor: colors.background }]}>
           {details.stats.map((s, idx) => {
             const statName = statMapping[s.stat.name] || capitalize(s.stat.name);
             const baseValue = s.base_stat;
@@ -173,9 +175,9 @@ export default function DetailsScreen({ route, navigation }) {
             
             return (
               <View key={idx} style={styles.statRow}>
-                <Text style={styles.statLabel}>{statName}</Text>
-                <Text style={styles.statVal}>{baseValue}</Text>
-                <View style={styles.progressBarBg}>
+                <Text style={[styles.statLabel, { color: colors.subtext }]}>{statName}</Text>
+                <Text style={[styles.statVal, { color: colors.text }]}>{baseValue}</Text>
+                <View style={[styles.progressBarBg, { backgroundColor: colors.border }]}>
                   <View 
                     style={[
                       styles.progressBarFill, 
@@ -200,13 +202,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F5F6F8',
     padding: 20,
   },
   loadingText: {
     marginTop: 12,
     fontSize: 16,
-    color: '#8A8A8F',
     fontWeight: '500',
     textAlign: 'center',
   },
@@ -214,18 +214,15 @@ const styles = StyleSheet.create({
     marginTop: 16,
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#3A3A3C',
     textAlign: 'center',
   },
   errorSubtext: {
     marginTop: 6,
     fontSize: 14,
-    color: '#8A8A8F',
     textAlign: 'center',
     marginBottom: 20,
   },
   retryButton: {
-    backgroundColor: '#E3350D',
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 8,
@@ -279,7 +276,6 @@ const styles = StyleSheet.create({
   },
   detailsSheet: {
     flex: 1,
-    backgroundColor: '#ffffff',
     borderTopLeftRadius: 36,
     borderTopRightRadius: 36,
     paddingHorizontal: 24,
@@ -291,7 +287,6 @@ const styles = StyleSheet.create({
   },
   vitalsRow: {
     flexDirection: 'row',
-    backgroundColor: '#F5F6F8',
     borderRadius: 16,
     paddingVertical: 16,
     justifyContent: 'space-evenly',
@@ -313,25 +308,20 @@ const styles = StyleSheet.create({
   vitalVal: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#3A3A3C',
   },
   vitalLabel: {
     fontSize: 12,
-    color: '#8A8A8F',
   },
   vitalDivider: {
     width: 1,
     height: 32,
-    backgroundColor: '#D1D1D6',
   },
   sectionTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#3A3A3C',
     marginBottom: 16,
   },
   statsSection: {
-    backgroundColor: '#F5F6F8',
     borderRadius: 16,
     padding: 16,
   },
@@ -343,21 +333,18 @@ const styles = StyleSheet.create({
   statLabel: {
     width: 70,
     fontSize: 14,
-    color: '#8A8A8F',
     fontWeight: '500',
   },
   statVal: {
     width: 40,
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#3A3A3C',
     textAlign: 'right',
     marginRight: 16,
   },
   progressBarBg: {
     flex: 1,
     height: 8,
-    backgroundColor: '#E5E5EA',
     borderRadius: 4,
     overflow: 'hidden',
   },
