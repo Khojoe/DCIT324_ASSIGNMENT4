@@ -1,8 +1,11 @@
 import React from 'react';
 import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../context/ThemeContext';
 
 export default function PokemonCard({ name, image, number, isFavorite, onToggleFavorite, onPress }) {
+  const { colors } = useTheme();
+
   // Format the number to be 3 digits (e.g. 1 -> #001)
   const formatNumber = (num) => {
     if (!num) return '#000';
@@ -14,10 +17,14 @@ export default function PokemonCard({ name, image, number, isFavorite, onToggleF
   const capitalizedName = name ? name.charAt(0).toUpperCase() + name.slice(1) : '';
 
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.8}>
+    <TouchableOpacity 
+      style={[styles.card, { backgroundColor: colors.card }]} 
+      onPress={onPress} 
+      activeOpacity={0.8}
+    >
       {/* Header of the card containing number and favorite button */}
       <View style={styles.header}>
-        <Text style={styles.number}>{formatNumber(number)}</Text>
+        <Text style={[styles.number, { color: colors.subtext }]}>{formatNumber(number)}</Text>
         <TouchableOpacity 
           onPress={(e) => {
             e.stopPropagation(); // Prevent card press when clicking favorite
@@ -29,14 +36,14 @@ export default function PokemonCard({ name, image, number, isFavorite, onToggleF
           <Ionicons 
             name={isFavorite ? 'heart' : 'heart-outline'} 
             size={22} 
-            color={isFavorite ? '#FF5C5C' : '#A0A0A0'} 
+            color={isFavorite ? '#FF5C5C' : colors.subtext} 
           />
         </TouchableOpacity>
       </View>
 
       {/* Image container with subtle circular background */}
       <View style={styles.imageContainer}>
-        <View style={styles.imageBackground} />
+        <View style={[styles.imageBackground, { backgroundColor: colors.background }]} />
         <Image 
           source={{ uri: image }} 
           style={styles.image}
@@ -46,7 +53,7 @@ export default function PokemonCard({ name, image, number, isFavorite, onToggleF
 
       {/* Bottom section with capitalised name */}
       <View style={styles.footer}>
-        <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit>
+        <Text style={[styles.name, { color: colors.text }]} numberOfLines={1} adjustsFontSizeToFit>
           {capitalizedName}
         </Text>
       </View>
@@ -56,7 +63,6 @@ export default function PokemonCard({ name, image, number, isFavorite, onToggleF
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#ffffff',
     borderRadius: 16,
     padding: 12,
     margin: 8,
@@ -80,7 +86,6 @@ const styles = StyleSheet.create({
   number: {
     fontSize: 12,
     fontWeight: 'bold',
-    color: '#8A8A8F',
   },
   favoriteButton: {
     padding: 4,
@@ -97,7 +102,6 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#F5F6F8',
   },
   image: {
     width: 90,
@@ -112,7 +116,6 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#3A3A3C',
     textAlign: 'center',
   },
 });
